@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { ObjectId, type Document, type Sort } from "mongodb";
 import { z } from "zod";
-import { servicesCollection } from "../config/db.js";
+import { bookingsCollection, servicesCollection, usersCollection } from "../config/db.js";
 import { requireRole, verifyAuth } from "../middleware/auth.js";
 
 const router = Router();
@@ -42,6 +42,34 @@ function buildIdFilter(id: string): Record<string, unknown> {
   }
   return { _id: id };
 }
+
+// Public: Live platform metrics for homepage hero
+router.get("/api/stats", async (_req, res, next) => {
+  try {
+    const [registeredVendors, approvedServices, totalBookings, serviceVendorIds] =
+      await Promise.all([
+        usersCollection().countDocuments({
+          role: "vendor",
+          isBlocked: { $ne: true },
+        }),
+        servicesCollection().countDocuments({
+          status: "approved",
+          isActive: { $ne: false },
+        }),
+        bookingsCollection().countDocuments({}),
+        servicesCollection().distinct("vendorId", { status: "approved" }),
+      ]);
+
+    const vendors = Math.max(registeredVendors, serviceVendorIds.length);
+    res.json({
+      vendors,
+      services: approvedServices,
+      bookings: totalBookings,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Public: Browse approved & active services with search, category, location, and sorting
 router.get("/api/services", async (req, res, next) => {
