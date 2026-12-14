@@ -46,7 +46,11 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
-// Health check
+// Root & Health check
+app.get("/", (_req, res) => {
+  res.json({ status: "ok", service: "wedplan-server" });
+});
+
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "wedplan-server" });
 });

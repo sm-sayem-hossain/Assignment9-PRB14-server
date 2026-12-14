@@ -10,6 +10,14 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.SERVER_URL,
   trustedOrigins: [env.CLIENT_URL, "http://localhost:3000"],
+  advanced: env.SERVER_URL.startsWith("https://")
+    ? {
+        defaultCookieAttributes: {
+          sameSite: "none",
+          secure: true,
+        },
+      }
+    : undefined,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
