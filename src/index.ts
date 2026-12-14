@@ -24,6 +24,11 @@ app.use(
   })
 );
 
+import {
+  signJwtForUser,
+  verifyAuth,
+} from "./middleware/auth.js";
+
 // Ensure MongoDB connection on serverless cold starts
 app.use(async (_req, _res, next) => {
   try {
@@ -40,6 +45,16 @@ app.post(
   express.raw({ type: "application/json" }),
   stripeWebhookHandler
 );
+
+// Must be registered BEFORE Better Auth's /api/auth/*splat wildcard
+app.get("/api/auth/me", verifyAuth, (req, res) => {
+  if (!req.user) {
+    res.status(401).json({ message: "Unauthorized" });
+    return;
+  }
+  const token = signJwtForUser(req.user);
+  res.json({ user: req.user, token });
+});
 
 // Better Auth handler (Express v5 wildcard syntax)
 app.all("/api/auth/*splat", toNodeHandler(auth));
