@@ -48,4 +48,5 @@ Backend API server for **WedPlan**, built with Express.js, TypeScript, MongoDB, 
 
 - **Server Repository**: [Assignment9-PRB14-server](https://github.com/sm-sayem-hossain/Assignment9-PRB14-server)
 - **Client Repository**: [Assignment9-PRB14](https://github.com/sm-sayem-hossain/Assignment9-PRB14)
-- **Live Website**: _Add deployed URL after deployment_
+- **Live Website**: [https://assignment9-prb14.vercel.app](https://assignment9-prb14.vercel.app)
+- **Live API Server**: [https://assignment9-prb14-server.vercel.app](https://assignment9-prb14-server.vercel.app)
