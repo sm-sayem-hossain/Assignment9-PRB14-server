@@ -8,8 +8,8 @@ const db = getDB();
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.SERVER_URL,
-  trustedOrigins: [env.CLIENT_URL, "http://localhost:3000"],
+  baseURL: process.env.VERCEL ? env.CLIENT_URL : env.SERVER_URL,
+  trustedOrigins: [env.CLIENT_URL, env.SERVER_URL, "http://localhost:3000"],
   advanced: env.SERVER_URL.startsWith("https://")
     ? {
         defaultCookieAttributes: {
