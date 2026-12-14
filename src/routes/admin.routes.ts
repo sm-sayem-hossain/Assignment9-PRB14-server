@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ObjectId } from "mongodb";
 import {
   servicesCollection,
+  subscribersCollection,
   transactionsCollection,
   usersCollection,
 } from "../config/db.js";
@@ -201,6 +202,24 @@ router.get("/api/admin/transactions", async (_req, res, next) => {
         createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : undefined,
       })),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// List newsletter subscribers
+router.get("/api/admin/subscribers", async (_req, res, next) => {
+  try {
+    const docs = await subscribersCollection()
+      .find({})
+      .sort({ createdAt: -1 })
+      .toArray();
+    const subscribers = docs.map((doc) => ({
+      _id: String(doc._id),
+      email: String(doc.email || ""),
+      createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+    }));
+    res.json({ subscribers });
   } catch (err) {
     next(err);
   }

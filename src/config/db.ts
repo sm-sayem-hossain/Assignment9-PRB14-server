@@ -25,6 +25,10 @@ export function usersCollection(): Collection<Document> {
   return getDB().collection("user");
 }
 
+export function subscribersCollection(): Collection<Document> {
+  return getDB().collection("subscribers");
+}
+
 export function servicesCollection(): Collection<Document> {
   return getDB().collection("services");
 }

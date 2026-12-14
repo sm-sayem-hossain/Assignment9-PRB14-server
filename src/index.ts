@@ -11,6 +11,7 @@ import paymentsRoutes, {
   stripeWebhookHandler,
 } from "./routes/payments.routes.js";
 import servicesRoutes from "./routes/services.routes.js";
+import subscribersRoutes from "./routes/subscribers.routes.js";
 
 const app = express();
 
@@ -76,6 +77,7 @@ app.use(servicesRoutes);
 app.use(bookingsRoutes);
 app.use(adminRoutes);
 app.use(paymentsRoutes);
+app.use(subscribersRoutes);
 
 // 404 Handler
 app.use((_req, res) => {
