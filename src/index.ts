@@ -24,6 +24,16 @@ app.use(
   })
 );
 
+// Ensure MongoDB connection on serverless cold starts
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Stripe Webhook MUST receive raw body before express.json()
 app.post(
   "/api/webhooks/stripe",
@@ -80,4 +90,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
