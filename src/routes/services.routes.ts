@@ -46,21 +46,18 @@ function buildIdFilter(id: string): Record<string, unknown> {
 // Public: Live platform metrics for homepage hero
 router.get("/api/stats", async (_req, res, next) => {
   try {
-    const [registeredVendors, approvedServices, totalBookings, serviceVendorIds] =
-      await Promise.all([
-        usersCollection().countDocuments({
-          role: "vendor",
-          isBlocked: { $ne: true },
-        }),
-        servicesCollection().countDocuments({
-          status: "approved",
-          isActive: { $ne: false },
-        }),
-        bookingsCollection().countDocuments({}),
-        servicesCollection().distinct("vendorId", { status: "approved" }),
-      ]);
+    const [vendors, approvedServices, totalBookings] = await Promise.all([
+      usersCollection().countDocuments({
+        role: "vendor",
+        isBlocked: { $ne: true },
+      }),
+      servicesCollection().countDocuments({
+        status: "approved",
+        isActive: { $ne: false },
+      }),
+      bookingsCollection().countDocuments({}),
+    ]);
 
-    const vendors = Math.max(registeredVendors, serviceVendorIds.length);
     res.json({
       vendors,
       services: approvedServices,
