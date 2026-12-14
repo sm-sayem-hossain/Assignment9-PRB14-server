@@ -80,4 +80,53 @@ router.patch("/api/users/profile", verifyAuth, async (req, res, next) => {
   }
 });
 
+// Apply selected role (customer/vendor) after Google OAuth signup
+router.patch("/api/users/onboarding-role", verifyAuth, async (req, res, next) => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
+    if (req.user.role === "admin") {
+      res.status(403).json({ message: "Admin role cannot be modified." });
+      return;
+    }
+
+    const requestedRole = req.body?.role === "vendor" ? "vendor" : "customer";
+    const businessName =
+      typeof req.body?.businessName === "string" && req.body.businessName.trim()
+        ? req.body.businessName.trim()
+        : undefined;
+
+    const filter = ObjectId.isValid(req.user._id)
+      ? { _id: new ObjectId(req.user._id) }
+      : { $or: [{ id: req.user._id }, { email: req.user.email }] };
+
+    const updateFields: Record<string, unknown> = {
+      role: requestedRole,
+      updatedAt: new Date(),
+    };
+    if (requestedRole === "vendor" && businessName) {
+      updateFields.businessName = businessName;
+    }
+
+    const updated = await usersCollection().findOneAndUpdate(
+      filter,
+      { $set: updateFields },
+      { returnDocument: "after" }
+    );
+
+    if (!updated) {
+      res.status(404).json({ message: "User record not found." });
+      return;
+    }
+
+    const serialized = serializeUser(updated);
+    res.json({ user: serialized, token: signJwtForUser(serialized) });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
